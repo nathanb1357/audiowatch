@@ -14,7 +14,6 @@ from .events import Event, EventType
 def _timestr(t: float) -> str:
     return datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M:%S")
 
-
 # Format event into a human-readable log message
 def format_event(event: Event) -> str:
     stream =         f" '{event.stream}'" if event.stream else ""  # stream name
@@ -25,19 +24,26 @@ def format_event(event: Event) -> str:
 
     # Assemble lines
     lines = [head, device_info]
+    if event.label:
+        lines.append(f"    name    : {event.label}")
+    lines.append(f"    status  : {event.permission.upper()}")
+
     if event.evtype is EventType.MAC_CHANGED:
         lines.append(f"    note    : {event.note} (possible mac spoofing)")
         return "\n".join(lines)
-    
+
     elif event.evtype is EventType.JOIN:
         lines.append(f"    igmp    : {event.igmp}{iface}")
         lines.append(f"    group   : {event.members} member(s)")
-
+    
+    elif event.evtype is EventType.DEVICE_UPDATED:
+        lines.append(f"    group   : {event.members} member(s)")
+    
     else:
         lines.append(f"    igmp    : {event.igmp}{iface}")
         lines.append(f"    session : member for {event.time - event.joined_at:.2f}s, {event.reports} report(s)")
         lines.append(f"    group   : {event.members} member(s) remain")
-    
+
     if event.note:
         lines.append(f"    note    : {event.note}")
     return "\n".join(lines)
