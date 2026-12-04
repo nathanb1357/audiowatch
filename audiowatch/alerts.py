@@ -11,13 +11,13 @@ from typing import TextIO
 from .events import Event, EventType
 
 # Turn timestamp into readable string
-def _timestr(t: float) -> str:
+def timestr(t: float) -> str:
     return datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M:%S")
 
 # Format event into a human-readable log message
 def format_event(event: Event) -> str:
     stream =         f" '{event.stream}'" if event.stream else ""  # stream name
-    head =           f"[{_timestr(event.time)}] ALERT {event.evtype.value:<11} {event.group}{stream}"
+    head =           f"[{timestr(event.time)}] ALERT {event.evtype.value:<11} {event.group}{stream}"
     iface =          f" via {event.interface}" if event.interface else ""
     vlan =           f" vlan {event.vlan}" if event.vlan else ""
     device_info =    f"    device  : {event.ip}   mac {event.mac}{vlan}" + ("  (NEW!)" if event.new_device else "")

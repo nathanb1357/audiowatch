@@ -6,9 +6,7 @@ New features:
 -----
 
 To-Do List:
-1. Add "state-file" argument to `main.py`
-2. Create command to let an admin update the state (`devices.py`)
-3. Update `monitor.py` to also monitor device state changes
-4. Update `registry.py` to use new features
-5. Add a `store.py` that manages persistence and writes to JSON
-6. Add tests
+2. Update `monitor.py` to also monitor device state changes
+3. Update `registry.py` to use new features
+5. Add tests
+6. Update README + Report
