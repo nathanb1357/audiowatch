@@ -3,6 +3,7 @@ Main monitor class for AudioWatch (currently passive):
     - Initialize monitor
     - Notify event subscribers
     - Process packets until interrupt or pcap end
+    - Pick up names/permissions that an admin changes while it runs
     - Run summary
 """
 
@@ -29,13 +30,25 @@ class Monitor:
         for e in events:
             for sub in self.subs:
                 sub(e)  # notify
+                
+    # Housekeeping that runs on every packet and idle tick: admin edits and store problems
+    def tick(self, now: float) -> None:
+        self.notify(self.registry.sync_store(now))
+        self.flush_warnings()
+    
+    # Print problems the device store ran into
+    def flush_warnings(self) -> None:
+        for warning in self.registry.take_warnings():
+            self.log(f"WARNING: {warning}")
 
     # Process packets until the source ends or the caller interrupts
     def run(self) -> None:
         for item in self.source.frames():
-            # Time out silent members
+            # Timeout silent members
             if item is None:
-                self.notify(self.registry.expire(time()))
+                now = time()
+                self.notify(self.registry.expire(now))
+                self.tick(now)
                 continue
 
             # Parse frame (IGMP or None)
@@ -52,6 +65,7 @@ class Monitor:
                 continue
             self.packets += 1
             self.notify(self.registry.expire(timestamp))
+            self.tick(timestamp)
 
             if message.query is not None:
                 q = message.query
@@ -67,6 +81,7 @@ class Monitor:
                     seen = "watched" if m.group == self.registry.group else "ignored"
                     self.log(f"[verbose] {m.detail} {m.group} from {packet.src_ip} ({packet.src_mac}) [{seen}]")
             self.notify(self.registry.handle(packet, message))
+            self.flush_warnings()
     
     # Print summary of monitor activity
     def summary(self) -> str:
@@ -77,5 +92,7 @@ class Monitor:
         else:
             lines.append(f"Members of {r.group}{f' ({r.stream})' if r.stream else ''}:")
             for m in r.members.values():
-                lines.append(f"    {m.device.ip:<15} {m.device.mac}  igmp v{m.version}  {m.reports} report(s)")
+                label, permission = self.registry.state(m.device.mac)
+                who = f"  {label} [{permission.value}]" if label or permission.value != "unknown" else ""
+                lines.append(f"    {m.device.ip:<15} {m.device.mac}  igmp v{m.version}  {m.reports} report(s){who}")
         return "\n".join(lines)

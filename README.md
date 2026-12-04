@@ -1,8 +1,8 @@
 
-AudioWatch is a generic monitoring program for AES67 audio-over-IP networks. This project includes pAES67, a protocol suite that mimics an AES67 network in order to act as a test environment for the program. Currently, AudioWatch prints an alert whenever a device joins or leaves the audio multicast group.
+AudioWatch is a generic monitoring program for AES67 audio-over-IP networks. This project includes PAES67, a protocol suite that mimics an AES67 network in order to act as a test environment for the program. Currently, AudioWatch prints an alert whenever a device joins or leaves the audio multicast group.
 
 
-### Protocols Implemented (pAES67)
+### Protocols Implemented (PAES67)
 
 - UDP connection
 - IPv4 multicasting (IGMP)
@@ -141,7 +141,7 @@ sudo python3 -m tests.simulate_igmp query --iface <B's network card> --src-ip 19
 sudo python3 -m tests.simulate_igmp join  --iface <B's network card> --src-ip 192.168.50.99
 ```
 
-#### Test 3: Streaming performance with AudioWatch
+#### Test 3: Streaming performance with Audiowatch (2 machines)
 
 Across 2 machines:
 
@@ -165,10 +165,38 @@ python3 -m controller.main --group 239.69.11.44 --port 5004 --interface 192.168.
 make latency-report SECONDS=10
 ```
 
+#### Test 4: Name and permission mapping (1 machine)
+
+1. Start AudioWatch (terminal 1):
+```
+make audiowatch-local
+```
+
+2. Join as a new UNKNOWN device (terminal 2):
+```
+sudo python3 -m tests.simulate_igmp join --src-ip 10.0.0.21`
+```
+
+3. Map the device to a name and permission (terminal 3):
+```
+make device-trust DEVICE="10.0.0.21" NAME="Test Receiver"
+```
+
+4. Leave as the now TRUSTED device (terminal 2):
+```
+sudo python3 -m tests.simulate_igmp leave --src-ip 10.0.0.21
+```
+
+5. Quit and restart Audiowatch (terminal 1). The JOIN should still show the name and permission of that device.
+
+6. Forget device (terminal 3):
+```
+make device-forget DEVICE="10.0.0.21"
+```
 
 ### Future Project Steps
 
-- Implement functionality for audio that isn't 24-bit PCM
-- Persist device information between sessions and let the user name devices
 - Block devices from the group and prevent re-joining
-- Create a monitor dashboard for future users
+- Create a command-line dashboard for admins
+- Create a graphical dashboard for admins (optional)
+- Implement functionality for audio that isn't 24-bit PCM (optional)

@@ -1,6 +1,7 @@
 GROUP ?= 239.69.11.44
 PORT ?= 5004
 SECONDS ?= 5
+STATE ?= audiowatch_state.json
 
 .PHONY: audiowatch
 
@@ -17,7 +18,21 @@ latency-report:
 
 # AudioWatch passive monitor
 audiowatch-local:
-	sudo python3 -m audiowatch.main --group $(GROUP) --capture lo
+	sudo python3 -m audiowatch.main --group $(GROUP) --capture lo --state-file $(STATE)
 
 audiowatch:
-	sudo python3 -m audiowatch.main --group $(GROUP)
+	sudo python3 -m audiowatch.main --group $(GROUP) --state-file $(STATE)
+
+
+# Name devices / set permissions
+device-list:
+	python3 -m audiowatch.devices --state-file $(STATE) list
+
+device-trust:
+	python3 -m audiowatch.devices --state-file $(STATE) trust $(DEVICE) --name $(NAME)
+
+device-untrust:
+	python3 -m audiowatch.devices --state-file $(STATE) untrust $(DEVICE)
+
+device-forget:
+	python3 -m audiowatch.devices --state-file $(STATE) forget $(DEVICE)
