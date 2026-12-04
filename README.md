@@ -174,7 +174,7 @@ make audiowatch-local
 
 2. Join as a new UNKNOWN device (terminal 2):
 ```
-sudo python3 -m tests.simulate_igmp join --src-ip 10.0.0.21`
+sudo python3 -m tests.simulate_igmp join --src-ip 10.0.0.21
 ```
 
 3. Map the device to a name and permission (terminal 3):

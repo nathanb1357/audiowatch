@@ -29,7 +29,7 @@ device-list:
 	python3 -m audiowatch.devices --state-file $(STATE) list
 
 device-trust:
-	python3 -m audiowatch.devices --state-file $(STATE) trust $(DEVICE) --name $(NAME)
+	python3 -m audiowatch.devices --state-file $(STATE) trust $(DEVICE) --name "$(NAME)"
 
 device-untrust:
 	python3 -m audiowatch.devices --state-file $(STATE) untrust $(DEVICE)
